@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f5f2ea" />
+    <title>Nasze Bieszczady · Oak sign</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <small>LIVE-EDGE OAK</small>
+        <h1>Nasze Bieszczady</h1>
+      </div>
+      <nav aria-label="Choose preview">
+        <a id="slab" href="./">Slab</a
+        ><a id="lodge" href="?view=lodge">Lodge</a>
+      </nav>
+    </header>
+    <main id="stage" aria-label="Interactive preview">
+      <img
+        id="poster"
+        src="assets/slab.jpg"
+        alt="Carved oak sign with the Nasze Bieszczady inscription above mountains and pines"
+      />
+    </main>
+    <footer>
+      <div id="slab-tools" aria-label="Slab views">
+        <button data-view="Face">Front</button
+        ><button data-view="Angle">Angle</button>
+      </div>
+      <div id="lodge-tools" aria-label="Lodge views" hidden>
+        <button data-v="Entrance">Entrance</button
+        ><button data-v="Lakeside">Wide</button
+        ><button data-v="Detail">Detail</button
+        ><button id="pan">Panorama</button>
+      </div>
+      <p id="hint" role="status">
+        Drag to rotate · Pinch to zoom · Two fingers to pan
+      </p>
+    </footer>
+    <script>
+      const lodge =
+        new URLSearchParams(location.search).get("view") === "lodge";
+      document
+        .querySelector(lodge ? "#lodge" : "#slab")
+        .setAttribute("aria-current", "page");
+      if (lodge) {
+        document.title = "Nasze Bieszczady · Forest lodge";
+        poster.src = "assets/lodge.jpg";
+        poster.alt = "The oak sign hanging outside the forest lodge";
+        document.querySelector("#slab-tools").hidden = true;
+        document.querySelector("#lodge-tools").hidden = false;
+      }
+      window.showFallback = () => {
+        document.querySelector("#stage").classList.remove("ready");
+        document
+          .querySelectorAll("footer button")
+          .forEach((b) => (b.disabled = true));
+        document.querySelector("#hint").textContent =
+          "Still preview · 3D is unavailable on this device";
+      };
+      document.addEventListener("webglcontextlost", window.showFallback, true);
+      import(lodge ? "./assets/lodge.js" : "./assets/slab.js").catch((err) => {
+        console.error(err);
+        window.showFallback();
+      });
+    </script>
+  </body>
+</html>
